@@ -1,0 +1,125 @@
+:root {
+  --sso-bg: #f6f7fb;
+  --sso-card: #ffffff;
+  --sso-border: rgba(17, 24, 39, 0.10);
+  --sso-text: #111827;
+  --sso-muted: rgba(17, 24, 39, 0.60);
+  --sso-accent: #2563eb;
+}
+
+body {
+  background: var(--sso-bg) !important;
+  color: var(--sso-text) !important;
+}
+
+.login-pf-page {
+  padding-top: 56px !important;
+}
+
+.sso-header {
+  text-align: center;
+  margin-bottom: 14px;
+}
+.sso-brand {
+  font-weight: 650;
+  letter-spacing: 0.1px;
+  font-size: 18px;
+}
+.sso-subtitle {
+  margin-top: 4px;
+  color: var(--sso-muted);
+  font-size: 12px;
+}
+
+.sso-card {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 18px 18px 16px;
+  border-radius: 14px;
+  background: var(--sso-card);
+  border: 1px solid var(--sso-border);
+  box-shadow: 0 12px 30px rgba(17, 24, 39, 0.08);
+}
+
+.sso-card-title {
+  font-size: 16px;
+  font-weight: 650;
+  margin-bottom: 12px;
+}
+
+.sso-form {
+  display: grid;
+  gap: 12px;
+}
+.sso-field {
+  display: grid;
+  gap: 6px;
+}
+.sso-label {
+  color: var(--sso-muted);
+  font-size: 12px;
+}
+.sso-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--sso-border);
+  background: #ffffff;
+  color: var(--sso-text);
+  outline: none;
+}
+.sso-input:focus {
+  border-color: rgba(37, 99, 235, 0.55);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.sso-checkbox {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--sso-muted);
+  font-size: 12px;
+}
+
+.sso-button {
+  margin-top: 4px;
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(37, 99, 235, 0.75);
+  background: var(--sso-accent);
+  color: #ffffff;
+  font-weight: 650;
+  cursor: pointer;
+}
+.sso-button:hover {
+  filter: brightness(1.03);
+}
+
+.sso-alert {
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--sso-border);
+  background: #ffffff;
+}
+.sso-alert-error { border-color: rgba(239, 68, 68, 0.45); }
+.sso-alert-success { border-color: rgba(16, 185, 129, 0.35); }
+.sso-alert-warning { border-color: rgba(245, 158, 11, 0.45); }
+.sso-alert-info { border-color: rgba(37, 99, 235, 0.35); }
+
+.sso-hint {
+  margin-top: 12px;
+  color: var(--sso-muted);
+  font-size: 12px;
+}
+.sso-hint code {
+  color: rgba(17, 24, 39, 0.85);
+  background: rgba(17, 24, 39, 0.06);
+  padding: 2px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--sso-border);
+}
+
+

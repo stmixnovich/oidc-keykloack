@@ -1,0 +1,107 @@
+name: oidc_keycloak_sso
+
+services:
+  kc-db:
+    image: postgres:16.6
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: keycloak
+    volumes:
+      - kc_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks:
+      - sso_net
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0.6
+    depends_on:
+      kc-db:
+        condition: service_healthy
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_DB: postgres
+      KC_DB_URL_HOST: kc-db
+      KC_DB_URL_DATABASE: keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: keycloak
+      KC_HOSTNAME_STRICT: "false"
+      KC_HOSTNAME_STRICT_HTTPS: "false"
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+      KC_PROXY_HEADERS: "xforwarded"
+      KC_HOSTNAME: "localhost"
+    volumes:
+      - ./keycloak/realm-import:/opt/keycloak/data/import:ro
+      - ./keycloak/themes:/opt/keycloak/themes:ro
+    command: ["start-dev", "--http-port=8080", "--import-realm"]
+    networks:
+      - sso_net
+    healthcheck:
+      test: ["CMD-SHELL", "bash -lc 'exec 3<>/dev/tcp/127.0.0.1/8080'"]
+      interval: 2s
+      timeout: 2s
+      retries: 60
+
+  kc-proxy:
+    image: nginx:1.27-alpine
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./keycloak/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - sso_net
+
+  clienta:
+    build:
+      context: ./clientA
+    image: oidc_keycloak_sso-clienta
+    environment:
+      APP_BASE_URL: http://localhost:8081
+      OIDC_AUTH_BASE_URL: http://localhost:8080/realms/sso
+      OIDC_INTERNAL_BASE_URL: http://keycloak:8080/realms/sso
+      OIDC_CLIENT_ID: clientA
+      OIDC_CLIENT_SECRET: clientA-secret
+    ports:
+      - "8081:80"
+    depends_on:
+      - keycloak
+    networks:
+      - sso_net
+
+  clientb:
+    build:
+      context: ./clientB
+    image: oidc_keycloak_sso-clientb
+    environment:
+      APP_BASE_URL: http://localhost:8082
+      OIDC_AUTH_BASE_URL: http://localhost:8080/realms/sso
+      OIDC_INTERNAL_BASE_URL: http://keycloak:8080/realms/sso
+      OIDC_CLIENT_ID: clientB
+      OIDC_CLIENT_SECRET: clientB-secret
+    ports:
+      - "8082:80"
+    depends_on:
+      - keycloak
+    networks:
+      - sso_net
+
+volumes:
+  kc_db_data:
+
+networks:
+  sso_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.31.250.0/24
+
+
